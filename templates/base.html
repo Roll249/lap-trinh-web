@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Quản lý Học phần nâng cao{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="brand">Học phần nâng cao</div>
+      <nav class="menu">
+        <a href="/">Học phần</a>
+        <a href="/programs/">Chương trình</a>
+        {% if user.is_authenticated %}
+        <a href="/dashboard/">Dashboard</a>
+        {% endif %}
+        {% if user.is_superuser %}
+        <a href="/admin/">Admin</a>
+        {% endif %}
+      </nav>
+      <div class="auth-box">
+        {% if user.is_authenticated %}
+          <span class="chip">{{ user.username }}</span>
+          <form method="post" action="/accounts/logout/">
+            {% csrf_token %}
+            <button class="link-btn" type="submit">Đăng xuất</button>
+          </form>
+        {% else %}
+          <a class="chip" href="/accounts/login/">Đăng nhập</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

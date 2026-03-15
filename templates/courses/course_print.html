@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>In học phần {{ course.code }}</title>
+  <link rel="stylesheet" href="/static/css/print.css">
+</head>
+<body>
+  <h1>{{ course.code }} - {{ course.name }}</h1>
+  <p><strong>Tên EN:</strong> {{ course.name_en }}</p>
+  <p><strong>Tín chỉ:</strong> {{ course.credits }}</p>
+  <p><strong>Loại:</strong> {{ course.get_course_type_display }}</p>
+  <p><strong>Bộ môn:</strong> {{ course.department }}</p>
+  <h2>Mô tả</h2>
+  <p>{{ course.description }}</p>
+  <script>window.print();</script>
+</body>
+</html>

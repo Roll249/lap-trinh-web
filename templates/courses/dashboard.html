@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard thống kê{% endblock %}
+{% block content %}
+<section class="stats-grid">
+  <article class="card stat-card"><h2>Tổng học phần</h2><p class="metric">{{ total_courses }}</p></article>
+  <article class="card stat-card"><h2>Đang mở</h2><p class="metric">{{ active_courses }}</p></article>
+  <article class="card stat-card"><h2>Tổng chương trình</h2><p class="metric">{{ total_programs }}</p></article>
+  <article class="card stat-card"><h2>Bắt buộc / Tự chọn</h2><p class="metric">{{ required_courses }} / {{ elective_courses }}</p></article>
+</section>
+
+<section class="chart-grid">
+  <article class="card">
+    <h2>Biểu đồ phân bổ theo bộ môn</h2>
+    <canvas id="departmentChart" height="120"></canvas>
+  </article>
+  <article class="card">
+    <h2>Tỷ lệ học phần bắt buộc / tự chọn</h2>
+    <canvas id="typeChart" height="120"></canvas>
+  </article>
+</section>
+
+<section class="card">
+  <h2>Phân bổ theo bộ môn</h2>
+  <table class="table">
+    <thead><tr><th>Bộ môn</th><th>Số học phần</th></tr></thead>
+    <tbody>
+      {% for item in by_department %}
+      <tr><td>{{ item.department|default:'(Chưa khai báo)' }}</td><td>{{ item.total }}</td></tr>
+      {% empty %}
+      <tr><td colspan="2" class="muted">Chưa có dữ liệu.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Top học phần xuất hiện nhiều trong chương trình</h2>
+  <table class="table">
+    <thead><tr><th>Mã</th><th>Tên học phần</th><th>Số chương trình liên kết</th></tr></thead>
+    <tbody>
+      {% for item in top_linked_courses %}
+      <tr>
+        <td>{{ item.code }}</td>
+        <td><a href="/courses/{{ item.id }}/">{{ item.name }}</a></td>
+        <td>{{ item.program_total }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="muted">Chưa có dữ liệu.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{{ department_labels|json_script:'department-labels' }}
+{{ department_totals|json_script:'department-totals' }}
+{{ required_courses|json_script:'required-courses' }}
+{{ elective_courses|json_script:'elective-courses' }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const departmentLabels = JSON.parse(document.getElementById('department-labels').textContent);
+  const departmentTotals = JSON.parse(document.getElementById('department-totals').textContent);
+  const requiredCourses = JSON.parse(document.getElementById('required-courses').textContent);
+  const electiveCourses = JSON.parse(document.getElementById('elective-courses').textContent);
+
+  const departmentCtx = document.getElementById('departmentChart');
+  if (departmentCtx) {
+    new Chart(departmentCtx, {
+      type: 'bar',
+      data: {
+        labels: departmentLabels,
+        datasets: [{
+          label: 'Số học phần',
+          data: departmentTotals,
+          backgroundColor: '#2f6feb',
+          borderRadius: 8,
+        }],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+      },
+    });
+  }
+
+  const typeCtx = document.getElementById('typeChart');
+  if (typeCtx) {
+    new Chart(typeCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Bắt buộc', 'Tự chọn'],
+        datasets: [{
+          data: [requiredCourses, electiveCourses],
+          backgroundColor: ['#2f6feb', '#68b4ff'],
+        }],
+      },
+      options: { responsive: true },
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.code }} - {{ course.name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="toolbar">
+    <div>
+      <h1>{{ course.code }} - {{ course.name }}</h1>
+      <p class="muted">{{ course.name_en }}</p>
+    </div>
+    <div class="actions">
+      {% if can_export %}
+      <a class="button" href="/courses/{{ course.id }}/print/" target="_blank">In học phần</a>
+      <a class="button" href="/courses/{{ course.id }}/pdf/" target="_blank">Xuất PDF</a>
+      {% endif %}
+      <a class="button" href="/">Quay lại</a>
+    </div>
+  </div>
+  <div class="meta-grid">
+    <div><span class="k">Tín chỉ:</span> {{ course.credits }}</div>
+    <div><span class="k">Loại:</span> {{ course.get_course_type_display }}</div>
+    <div><span class="k">Bộ môn:</span> {{ course.department }}</div>
+  </div>
+  <p>{{ course.description }}</p>
+  <p class="muted">{{ course.description_en }}</p>
+</section>
+
+<section class="card">
+  <div class="tabs" id="course-tabs">
+    <button class="tab-btn active" data-tab="programs">Chương trình</button>
+    <button class="tab-btn" data-tab="goals">Course Goals</button>
+    <button class="tab-btn" data-tab="outcomes">Learning Outcomes</button>
+    <button class="tab-btn" data-tab="assessments">Assessment</button>
+    <button class="tab-btn" data-tab="teaching">Teaching Plan</button>
+    <button class="tab-btn" data-tab="references">Tài liệu</button>
+    <button class="tab-btn" data-tab="policies">Quy định</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-programs">
+    <h2>Chương trình đào tạo liên kết</h2>
+    <ul>
+      {% for link in course.program_links.all %}
+        <li>{{ link.program.code }} - {{ link.program.name }} | HK {{ link.semester }} | Thứ tự {{ link.order_no }}</li>
+      {% empty %}
+        <li class="muted">Chưa có dữ liệu chương trình.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="tab-panel" id="tab-goals">
+    <h2>Course Goals</h2>
+    <table class="table">
+      <thead><tr><th>#</th><th>Mã</th><th>Nội dung</th><th>EN</th></tr></thead>
+      <tbody>{% for x in course.coursegoal_set.all %}<tr><td>{{ x.order_no }}</td><td>{{ x.code }}</td><td>{{ x.goal }}</td><td>{{ x.goal_en }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">Chưa có dữ liệu.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+
+  <div class="tab-panel" id="tab-outcomes">
+    <h2>Learning Outcomes</h2>
+    <table class="table">
+      <thead><tr><th>#</th><th>Mã</th><th>Nội dung</th><th>EN</th></tr></thead>
+      <tbody>{% for x in course.learningoutcome_set.all %}<tr><td>{{ x.order_no }}</td><td>{{ x.code }}</td><td>{{ x.outcome }}</td><td>{{ x.outcome_en }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">Chưa có dữ liệu.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+
+  <div class="tab-panel" id="tab-assessments">
+    <h2>Course Assessment</h2>
+    <table class="table">
+      <thead><tr><th>#</th><th>Thành phần</th><th>Trọng số</th><th>Phương pháp</th></tr></thead>
+      <tbody>{% for x in course.courseassessment_set.all %}<tr><td>{{ x.order_no }}</td><td>{{ x.component }}</td><td>{{ x.weight }}%</td><td>{{ x.method }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">Chưa có dữ liệu.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+
+  <div class="tab-panel" id="tab-teaching">
+    <h2>Teaching Plan (sort tuần)</h2>
+    <table class="table">
+      <thead><tr><th>Tuần</th><th>Nội dung</th><th>Hoạt động</th><th>CĐR</th></tr></thead>
+      <tbody>{% for x in course.teaching_plans.all %}<tr><td>{{ x.week }}</td><td>{{ x.topic }}</td><td>{{ x.activity }}</td><td>{{ x.output }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">Chưa có dữ liệu.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+
+  <div class="tab-panel" id="tab-references">
+    <h2>Tài liệu tham khảo</h2>
+    <ul>{% for x in course.referencematerial_set.all %}<li>{{ x.title }} {% if x.link %}<a href="{{ x.link }}" target="_blank">(link)</a>{% endif %}</li>{% empty %}<li class="muted">Chưa có dữ liệu.</li>{% endfor %}</ul>
+  </div>
+
+  <div class="tab-panel" id="tab-policies">
+    <h2>Quy định học phần</h2>
+    <ul>{% for x in course.coursepolicy_set.all %}<li>{{ x.policy }}</li>{% empty %}<li class="muted">Chưa có dữ liệu.</li>{% endfor %}</ul>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      button.classList.add('active');
+      const target = document.getElementById(`tab-${button.dataset.tab}`);
+      if (target) target.classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

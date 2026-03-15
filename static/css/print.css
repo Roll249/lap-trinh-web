@@ -1,0 +1,4 @@
+@page { size: A4; margin: 16mm; }
+body { font-family: Arial, sans-serif; color: #111; font-size: 12pt; }
+h1, h2 { margin: 0 0 8px; }
+p { margin: 0 0 8px; line-height: 1.4; }

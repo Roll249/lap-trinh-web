@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Danh sách học phần{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Quản lý & tìm kiếm học phần nâng cao</h1>
+  <form class="search-grid" method="get" action="/">
+    <input type="text" name="q" value="{{ query }}" placeholder="Tìm theo mã, tên, bộ môn, mô tả...">
+    <select name="field">
+      <option value="all" {% if field == 'all' %}selected{% endif %}>Tất cả trường</option>
+      <option value="code" {% if field == 'code' %}selected{% endif %}>Mã học phần</option>
+      <option value="name" {% if field == 'name' %}selected{% endif %}>Tên học phần</option>
+      <option value="department" {% if field == 'department' %}selected{% endif %}>Bộ môn</option>
+    </select>
+    <select name="program">
+      <option value="">Tất cả chương trình</option>
+      {% for p in programs %}
+      <option value="{{ p.id }}" {% if program_id == p.id|stringformat:'s' %}selected{% endif %}>{{ p.code }} - {{ p.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="course_type">
+      <option value="">Tất cả loại</option>
+      <option value="required" {% if course_type == 'required' %}selected{% endif %}>Bắt buộc</option>
+      <option value="elective" {% if course_type == 'elective' %}selected{% endif %}>Tự chọn</option>
+    </select>
+    <input type="number" min="0" name="credits_min" value="{{ credits_min }}" placeholder="Tín chỉ từ">
+    <input type="number" min="0" name="credits_max" value="{{ credits_max }}" placeholder="Tín chỉ đến">
+    <select name="status">
+      <option value="">Trạng thái mở môn</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>Đang mở</option>
+      <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Ngừng mở</option>
+    </select>
+    <input type="number" min="1" max="12" name="semester" value="{{ semester }}" placeholder="Học kỳ">
+    <select name="sort">
+      <option value="code_asc" {% if sort == 'code_asc' %}selected{% endif %}>Sắp xếp: Mã A-Z</option>
+      <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Sắp xếp: Tên A-Z</option>
+      <option value="credits_desc" {% if sort == 'credits_desc' %}selected{% endif %}>Sắp xếp: Tín chỉ giảm dần</option>
+      <option value="updated_desc" {% if sort == 'updated_desc' %}selected{% endif %}>Sắp xếp: Mới cập nhật</option>
+    </select>
+    <button type="submit">Tìm kiếm</button>
+    <a class="button secondary" href="/">Xóa lọc</a>
+  </form>
+</section>
+
+<section class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Mã</th>
+        <th>Tên học phần</th>
+        <th>Tín chỉ</th>
+        <th>Loại</th>
+        <th>Bộ môn</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for course in courses %}
+      <tr>
+        <td>{{ course.code }}</td>
+        <td>
+          <div class="strong">{{ course.name }}</div>
+          <div class="muted">{{ course.name_en }}</div>
+        </td>
+        <td>{{ course.credits }}</td>
+        <td>{{ course.get_course_type_display }}</td>
+        <td>{{ course.department }}</td>
+        <td><a href="/courses/{{ course.id }}/">Xem chi tiết</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="muted">Không có dữ liệu phù hợp.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">← Trước</a>
+    {% endif %}
+    <span>Trang {{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Sau →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

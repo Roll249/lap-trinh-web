@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Danh sách chương trình{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Danh sách chương trình đào tạo</h1>
+  <table class="table">
+    <thead><tr><th>Mã</th><th>Tên chương trình</th><th>Bậc đào tạo</th><th></th></tr></thead>
+    <tbody>
+      {% for p in programs %}
+      <tr>
+        <td>{{ p.code }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.degree_level }}</td>
+        <td><a href="/programs/{{ p.id }}/">Xem chi tiết</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="muted">Chưa có chương trình nào.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
